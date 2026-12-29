@@ -7,12 +7,12 @@ Send Claude a link to a coffee, a photo of the bag, or just its name. You get a 
 ## Profiles
 
 <!-- profiles:start -->
-| Coffee | Process | Recipe | Grind | Rating | Notes | Install |
-|---|---|---|---|---|---|---|
-| [DAK Rhubarb Fizz](https://www.dakcoffeeroasters.com/product/rhubarb-fizz/) | Washed | 1:16.5, 205→201°F | 26 | 5/5 | Fantastic. Bright and syrupy sweet with the berry rhubarb flavor | [Install](https://brew.link/p/8SSx) |
+| Coffee | Process | Recipe | 32 oz / 15 oz | Grind | Rating | Notes | Install |
+|---|---|---|---|---|---|---|---|
+| [DAK Rhubarb Fizz](https://www.dakcoffeeroasters.com/product/rhubarb-fizz/) | Washed | 1:16.5, 205→201°F | 58 g / 27 g | 26 | 5/5 | Fantastic. Bright and syrupy sweet with the berry rhubarb flavor | [Install](https://brew.link/p/8SSx) |
 <!-- profiles:end -->
 
-Newest first, latest version of each. Temperatures are for a single serving, and grind is on a Baratza Encore. [profiles/](profiles) has every version in full, with batch settings, the reason for each choice and every brew.
+Newest first, latest version of each. Temperatures are for a single serving, the ounces column is how much coffee to weigh out for each size, and grind is on a Baratza Encore. [profiles/](profiles) has every version in full, with batch settings, the reason for each choice and every brew.
 
 ## Use it
 

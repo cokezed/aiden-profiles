@@ -61,11 +61,12 @@ Run commands from the repository root. `AIDEN` below means `python3 .claude/skil
    > [Install on your Aiden](https://brew.link/p/XXXX) (shows up as "GPT: ...")
    >
    > Grind **25** (from Fellow's range for this coffee)
+   > **59 g** for 32 oz, **28 g** for 15 oz
    > 1:16, bloom 35 s, 3 pours from 200F down to 197F
    >
    > Honey process, so it brews a little cooler than a washed coffee. *Assumed: ...*
 
-   Always say where the grind came from, using the printed grind basis, and include anything the script assumed. With no link, list every setting so it can be typed into the Fellow app.
+   Always give both doses from the printed `dose` line, because the owner weighs and grinds before the Aiden shows a dose. Always say where the grind came from, using the printed grind basis, and include anything the script assumed. With no link, list every setting so it can be typed into the Fellow app.
 
 ## Taste feedback
 

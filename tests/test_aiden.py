@@ -224,6 +224,13 @@ class Commands(unittest.TestCase):
         self.assertIn("1:17, ", self.rows()[0])
         self.assertIn("(https://brew.link/p/DCCk)", self.rows()[0])
 
+    def test_doses(self):
+        self.assertEqual(aiden.doses(16.5), {"32 oz": 58, "15 oz": 27})
+        self.assertEqual(aiden.doses(16), {"32 oz": 59, "15 oz": 28})
+        out = self.run_cmd("make", self.coffee)[1]
+        self.assertIn("dose: 58 g for 32 oz, 27 g for 15 oz", out)
+        self.assertIn("| 58 g / 27 g |", self.rows()[0])
+
     def test_brews(self):
         self.run_cmd("make", self.coffee)
         pid = self.ids()[0]

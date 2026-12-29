@@ -280,6 +280,12 @@ def grind_for(advice):
     return {"grinder": g["name"], "setting": limited, "basis": basis}
 
 
+def doses(ratio):
+    """Whole grams of coffee for each of the owner's usual brew sizes."""
+    sizes = json.loads((HERE / "grinder.json").read_text())["brew_sizes_ml"]
+    return {size: int(ml / ratio + 0.5) for size, ml in sizes.items()}
+
+
 def validate(settings, title):
     """Raise AidenError listing every value the Aiden would refuse."""
     bad = []
@@ -409,8 +415,8 @@ def write_table(root):
         if key not in latest or r["version"] > latest[key]["version"]:
             latest[key] = r
     records = sorted(latest.values(), key=lambda r: (r["created_at"], r["id"]), reverse=True)
-    lines = ["| Coffee | Process | Recipe | Grind | Rating | Notes | Install |",
-             "|---|---|---|---|---|---|---|"] + [table_row(r) for r in records]
+    lines = [f"| Coffee | Process | Recipe | {' / '.join(doses(16))} | Grind | Rating | Notes | Install |",
+             "|---|---|---|---|---|---|---|---|"] + [table_row(r) for r in records]
     path.write_text(before + "\n".join([TABLE_START, *lines, TABLE_END]) + after,
                     encoding="utf-8")
 
@@ -439,6 +445,7 @@ def table_row(r):
     rating = f"{brew['rating']:g}/5" if rated else "*not rated yet*"
     return "| " + " | ".join([
         name, md(c.get("process")), f"1:{s['ratio']}, {pours}°F",
+        " / ".join(f"{g} g" for g in doses(s["ratio"]).values()),
         str(brew.get("grind") or r["grind"]["setting"]), rating, md(brew.get("notes")),
         f"[Install]({r['brew_link']})" if r["brew_link"] else "no link",
     ]) + " |"
@@ -512,6 +519,7 @@ def card(r):
              f"link: {r['brew_link'] or 'none yet'}"
              + (" (settings checked)" if r["link_verified"] else ""),
              f"ratio: 1:{s['ratio']}",
+             "dose: " + ", ".join(f"{grams} g for {size}" for size, grams in doses(s["ratio"]).items()),
              f"bloom: {s['bloomRatio']}x for {s['bloomDuration']} s at {s['bloomTemperature']}C "
              f"({fahrenheit(s['bloomTemperature'])}F)"
              if s["bloomEnabled"] else "bloom: off",

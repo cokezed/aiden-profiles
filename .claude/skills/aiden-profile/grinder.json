@@ -1,0 +1,13 @@
+{
+  "name": "Baratza Encore (40 mm M3 burrs)",
+  "scale": [1, 40],
+  "offset": 0,
+  "note": "Light single serve at 26 is the owner's own working setting. Every other cell is an estimate stepped from it. Add the owner's correction to offset, or replace a cell.",
+  "settings": {
+    "light":        {"single": 26, "small_batch": 28, "large_batch": 30},
+    "medium-light": {"single": 26, "small_batch": 28, "large_batch": 30},
+    "medium":       {"single": 26, "small_batch": 28, "large_batch": 30},
+    "medium-dark":  {"single": 27, "small_batch": 29, "large_batch": 31},
+    "dark":         {"single": 28, "small_batch": 30, "large_batch": 32}
+  }
+}

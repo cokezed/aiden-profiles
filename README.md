@@ -17,7 +17,7 @@ To use your own grinder, fork this repository and edit [grinder.json](.claude/sk
 
 ## How profiles are made
 
-Claude reads the coffee's roast, process and origin. A script with [fixed rules](.claude/skills/aiden-profile/rules.md) turns those into settings, so the same coffee always gets the same recipe. If the roaster publishes an Aiden profile, that is used instead.
+Claude reads the coffee's roast, process and origin. A script with [fixed rules](.claude/skills/aiden-profile/rules.md) turns those into settings, so the same coffee always gets the same recipe. If the roaster or Fellow publishes an Aiden profile for that coffee, that is used instead. The grind comes from the advice published for each coffee, converted to a Baratza Encore.
 
 The profiles are starting points, not taste-tested recipes.
 
@@ -33,6 +33,6 @@ python3 -m unittest discover tests
 
 - [Aiden Profile Creator](https://github.com/GabrielGLevine/aiden-profile-creator) by Gabriel Levine makes the brew.links, and its recipe table helped check the rules.
 - [fellow-aiden](https://github.com/9b/fellow-aiden) by Brandon Dixon documents the profile format and limits.
-- [Onyx Coffee Lab](https://onyxcoffeelab.com)'s 2026 Advent profiles shaped the pour pattern.
+- [Fellow](https://fellowproducts.com/blogs/brew-talks)'s tested recipes for about 50 roasters are the main evidence for the rules.
 
-Not affiliated with Fellow, Onyx or Baratza.
+Not affiliated with Fellow, Baratza or any roaster.

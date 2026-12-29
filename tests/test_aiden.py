@@ -22,20 +22,21 @@ def build(**coffee):
 class Rules(unittest.TestCase):
     def test_light_natural(self):
         s, *_ = build(roast="Light", process="Natural")
-        self.assertEqual(s["ssPulseTemperatures"], [94.5, 93.5, 91.5, 90.5])
+        self.assertEqual(s["ssPulseTemperatures"], [95.5, 94.5, 93.5])
+        self.assertEqual(s["batchPulseTemperatures"], [95.5, 94, 92.5])
         self.assertEqual((s["ratio"], s["bloomRatio"], s["bloomDuration"], s["bloomTemperature"]),
-                         (15.5, 2.5, 30, 95.5))
+                         (15.5, 2.5, 35, 95.5))
 
     def test_dark_decaf(self):
-        s, _, reasons, _ = build(roast="Dark", process="Washed", decaf=True)
-        self.assertIn("cooling 3C", reasons[0])
-        self.assertEqual(s["batchPulseTemperatures"], [89.5, 88, 86.5])
-        self.assertEqual(s["ratio"], 15.5)
+        s, *_ = build(roast="Dark", process="Washed", decaf=True)
+        self.assertEqual(s["batchPulseTemperatures"], [87, 85.5, 84])
+        self.assertEqual((s["ratio"], s["bloomTemperature"]), (16, 96))
 
     def test_unknown_facts_are_reported(self):
         s, roast, _, assumed = build()
         self.assertEqual(roast, "medium")
-        self.assertEqual(s["ssPulseTemperatures"], [93.5, 92.5, 91.5, 90.5])
+        self.assertEqual(s["ssPulseTemperatures"], [95.5, 94.5, 93.5])
+        self.assertEqual(s["ratio"], 16)
         self.assertEqual(len(assumed), 2)
 
     def test_roast_date(self):
@@ -50,7 +51,7 @@ class Rules(unittest.TestCase):
     def test_roaster_recipe_wins(self):
         s, *_ = build(roast="Light", process="Washed", roaster_recipe={"ratio": 16.67, "temp_c": 96})
         self.assertEqual(s["ratio"], 16.5)
-        self.assertEqual(s["ssPulseTemperatures"], [97.5, 96.5, 95.5, 94.5])
+        self.assertEqual(s["ssPulseTemperatures"], [97, 96, 95])
 
     def test_roaster_recipe_is_kept_in_range(self):
         s, *_ = build(roaster_recipe={"ratio": 25, "temp_c": 100})
@@ -61,13 +62,8 @@ class Rules(unittest.TestCase):
         for roast in [None, *aiden.ROASTS]:
             for process in [None, "washed", "natural", "honey", "anaerobic"]:
                 for day in [None, "2026-12-28", "2026-01-01"]:
-                    s, r, *_ = build(roast=roast, process=process, roast_date=day)
+                    s, *_ = build(roast=roast, process=process, roast_date=day)
                     aiden.validate(s, "x")
-                    aiden.grind_for(r)
-
-    def test_one_grind_setting_per_roast(self):
-        self.assertEqual(aiden.grind_for("light")["setting"], 26)
-        self.assertEqual(aiden.grind_for("dark")["setting"], 28)
 
     def test_classify(self):
         roasts = {"Light": "light", "Light - Medium": "medium-light", "Medium/Dark": "medium-dark",
@@ -86,8 +82,8 @@ class Validation(unittest.TestCase):
         good = build()[0]
         aiden.validate(good, "ok")
         for key, value in [("ratio", 13.5), ("ratio", 16.2), ("bloomRatio", 3.5), ("bloomDuration", 0),
-                           ("bloomTemperature", 99.5), ("ssPulsesNumber", 3), ("ssPulsesInterval", 61),
-                           ("ssPulseTemperatures", [94, 93, 92, 49]), ("batchPulseTemperatures", "x"),
+                           ("bloomTemperature", 99.5), ("ssPulsesNumber", 4), ("ssPulsesInterval", 61),
+                           ("ssPulseTemperatures", [94, 93, 49]), ("batchPulseTemperatures", "x"),
                            ("bloomEnabled", 1), ("ratio", "16"), ("ratio", True)]:
             with self.subTest(key=key, value=value), self.assertRaises(aiden.AidenError):
                 aiden.validate({**good, key: value}, "ok")
@@ -101,19 +97,53 @@ class Validation(unittest.TestCase):
         aiden.validate(build()[0], t)
 
 
+class Grind(unittest.TestCase):
+    def grind(self, **advice):
+        return aiden.grind_for(advice)
+
+    def test_owner_guide_pairs(self):
+        for ode, encore in [("6-7", 26), ("6.1-7.1", 26), ("7.1-8.1", 27), ("8-9", 28)]:
+            self.assertEqual(self.grind(grinder="Ode Gen 2", range=ode)["setting"], encore, ode)
+
+    def test_other_sources(self):
+        self.assertEqual(self.grind(grinder="Ode Gen 2", range="4–9")["setting"], 26)
+        self.assertEqual(self.grind(grinder="Ode + SSP", range="7.1-8.1")["setting"], 26)
+        self.assertEqual(self.grind(grinder="Encore", range="24-26")["setting"], 25)
+        self.assertEqual(self.grind(grinder="Encore", range="23", brew="pour-over")["setting"], 25)
+        self.assertEqual(self.grind(words="Medium Fine")["setting"], 24)
+        self.assertEqual(self.grind(grinder="Opus", range="5-7", words="medium-coarse")["setting"], 28)
+
+    def test_falls_back_to_usual_and_says_so(self):
+        for advice in (None, {}, {"grinder": "Encore ESP", "range": "30"}, {"range": "650 microns"}):
+            g = aiden.grind_for(advice)
+            self.assertEqual(g["setting"], 26)
+            self.assertIn("usual", g["basis"])
+
+    def test_too_fine_is_held(self):
+        g = self.grind(grinder="Encore", range="15", brew="pour-over")
+        self.assertEqual(g["setting"], 22)
+        self.assertIn("held to 22", g["basis"])
+
+    def test_bad_advice(self):
+        for advice in ({"words": "sandy"}, {"brew": "espresso"}, {"size": 3},
+                       {"grinder": "Encore", "range": "coarse"}):
+            with self.assertRaises(aiden.AidenError):
+                aiden.grind_for(advice)
+
+
 class Feedback(unittest.TestCase):
     def setUp(self):
         self.s = build(roast="Light", process="Washed")[0]
 
     def test_changes(self):
         sour = aiden.adjust(self.s, "sour")
-        self.assertEqual(sour["ssPulseTemperatures"], [95.5, 94.5, 93.5, 92.5])
-        self.assertEqual(sour["bloomDuration"], 40)
+        self.assertEqual(sour["ssPulseTemperatures"], [96.5, 95.5, 94.5])
+        self.assertEqual(sour["bloomDuration"], 45)
         self.assertEqual(aiden.adjust(self.s, "bitter")["bloomTemperature"], 94.5)
-        self.assertEqual(aiden.adjust(self.s, "weak")["ratio"], 15.5)
-        self.assertEqual(aiden.adjust(self.s, "strong")["ratio"], 16.5)
+        self.assertEqual(aiden.adjust(self.s, "weak")["ratio"], 16)
+        self.assertEqual(aiden.adjust(self.s, "strong")["ratio"], 17)
         harsh = aiden.adjust(self.s, "harsh")
-        self.assertEqual(harsh["ssPulseTemperatures"], [94.5, 93.5, 91.5])
+        self.assertEqual(harsh["ssPulseTemperatures"], [95.5, 93.5])
         for word in aiden.FEEDBACK:
             aiden.validate(aiden.adjust(self.s, word), "x")
 

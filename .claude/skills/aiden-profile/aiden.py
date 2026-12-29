@@ -17,35 +17,34 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-RULES_VERSION = "3"
+RULES_VERSION = "4"
 SHARED_URL = "https://l8qtmnc692.execute-api.us-west-2.amazonaws.com/v1/shared/"
 USER_AGENT = "Fellow/5 CFNetwork/1568.300.101 Darwin/24.2.0"
 TITLE_MAX = 45  # the connector's limit; it adds "GPT: " in front
 TITLE_OK = re.compile(r"[A-Za-z0-9 !@#$%&*\-+?/.,:)(]+")
 
-# Start temperature (C) and bloom by roast. See rules.md for the evidence.
-ROASTS = {
-    "light": 94.5,
-    "medium-light": 94,
-    "medium": 93.5,
-    "medium-dark": 91,
-    "dark": 89.5,
-}
-# Process: change to start temperature, then the drop at each pulse.
+# See rules.md for the evidence behind every number here.
+# Light to medium roasts, by process: first pour (C), ratio, bloom ratio, bloom seconds.
 PROCESSES = {
-    "washed": (0, [0, -1, -2, -3]),
-    "natural": (0, [0, -1, -3, -4]),
-    "honey": (-1.5, [0, -1, -2, -3]),
-    "fermented": (-0.5, [0, -2, -4]),
+    "washed": (95.5, 16.5, 3, 40),
+    "natural": (95.5, 15.5, 2.5, 35),
+    "honey": (93.5, 16, 2.5, 35),
+    "fermented": (93, 16, 2.5, 35),
 }
-DARK_DROPS = [0, -1.5, -3]
-PULSE_INTERVAL = 30
+# Darker roasts, whatever the process: the same, plus a hotter bloom temperature.
+DARKER = {
+    "medium-dark": (92, 15.5, 2.5, 40, 95),
+    "dark": (87, 16, 2, 30, 96),
+}
+ROASTS = ("light", "medium-light", "medium", "medium-dark", "dark")
+SINGLE_DROPS, SINGLE_INTERVAL = (0, -1, -2), 23
+BATCH_DROPS, BATCH_INTERVAL = (0, -1.5, -3), 30
 TEMP_FLOOR, TEMP_CEILING = 80, 99
 
 COFFEE_FIELDS = [
     "roaster", "name", "origin", "variety", "process", "roast", "altitude_m",
     "tasting_notes", "decaf", "roast_date", "source_type", "source_url",
-    "roaster_recipe",
+    "roaster_recipe", "grind_advice",
 ]
 SETTINGS = [
     "ratio", "bloomEnabled", "bloomRatio", "bloomDuration", "bloomTemperature",
@@ -58,7 +57,8 @@ CSV_COLUMNS = [
     "origin", "variety", "process", "roast", "altitude_m", "tasting_notes",
     "source_type", "source_url", "ratio", "bloom_ratio", "bloom_s", "bloom_c",
     "ss_pulses", "ss_interval_s", "ss_temps_c", "batch_pulses",
-    "batch_interval_s", "batch_temps_c", "grinder", "grind", "brew_link",
+    "batch_interval_s", "batch_temps_c", "grinder", "grind", "grind_basis",
+    "grind_url", "brew_link",
     "link_verified", "rules_version", "assumptions", "feedback",
 ]
 
@@ -173,20 +173,15 @@ def build_profile(coffee, today=None):
         process = "washed"
         assumptions.append("Process not stated: treated as washed")
 
-    is_dark = roast in ("medium-dark", "dark")
-    change, drops = PROCESSES[process]
-    if is_dark:
-        drops = DARK_DROPS
-    start = ROASTS[roast] + change
-    reasons.append(f"{roast} roast, {process}: first pour {half(start)}C, "
-                   f"cooling {half(abs(drops[-1]))}C by the last pour")
-
-    if is_dark:
-        ratio, bloom_ratio, bloom_s = 15.5, 2, 30
-    elif process == "washed":
-        ratio, bloom_ratio, bloom_s = 16, 3, 35
+    if roast in DARKER:
+        start, ratio, bloom_ratio, bloom_s, bloom_temp = DARKER[roast]
+        reasons.append(f"{roast} roast: hot bloom, then cooler pours from {start}C")
     else:
-        ratio, bloom_ratio, bloom_s = 15.5, 2.5, 30
+        start, ratio, bloom_ratio, bloom_s = PROCESSES[process]
+        bloom_temp = start
+        if roast == "medium":
+            ratio -= 0.5
+        reasons.append(f"{process} {roast} roast: pours start at {start}C, 1:{half(ratio)}")
 
     if coffee.get("roast_date"):
         try:
@@ -200,6 +195,7 @@ def build_profile(coffee, today=None):
             reasons.append(f"roasted {age} days ago: bloom 10 s longer")
         elif age > 35:
             start += 1
+            bloom_temp += 1
             reasons.append(f"roasted {age} days ago: 1C hotter")
 
     recipe = coffee.get("roaster_recipe") or {}
@@ -208,32 +204,88 @@ def build_profile(coffee, today=None):
         reasons.append(f"ratio 1:{ratio} from the roaster's own recipe")
     if recipe.get("temp_c"):
         # A roaster's single temperature is a whole-brew figure: centre the pours on it.
-        start = float(recipe["temp_c"]) - sum(drops) / len(drops)
+        start = float(recipe["temp_c"]) - sum(SINGLE_DROPS) / len(SINGLE_DROPS)
+        bloom_temp = start
         reasons.append(f"pours centred on the roaster's {half(recipe['temp_c'])}C")
 
-    temps = [temp(start + d) for d in drops]
+    single = [temp(start + d) for d in SINGLE_DROPS]
+    batch = [temp(start + d) for d in BATCH_DROPS]
     settings = {
-        "ratio": ratio,
+        "ratio": half(ratio),
         "bloomEnabled": True,
         "bloomRatio": bloom_ratio,
         "bloomDuration": bloom_s,
-        "bloomTemperature": temp(start + 1),
+        "bloomTemperature": temp(bloom_temp),
         "ssPulsesEnabled": True,
-        "ssPulsesNumber": len(temps),
-        "ssPulsesInterval": PULSE_INTERVAL,
-        "ssPulseTemperatures": temps,
+        "ssPulsesNumber": len(single),
+        "ssPulsesInterval": SINGLE_INTERVAL,
+        "ssPulseTemperatures": single,
         "batchPulsesEnabled": True,
-        "batchPulsesNumber": len(temps),
-        "batchPulsesInterval": PULSE_INTERVAL,
-        "batchPulseTemperatures": list(temps),
+        "batchPulsesNumber": len(batch),
+        "batchPulsesInterval": BATCH_INTERVAL,
+        "batchPulseTemperatures": batch,
     }
     return settings, roast, reasons, assumptions
 
 
-def grind_for(roast):
+def dial_numbers(text, thirds):
+    """Read '4-5.2' as numbers. On an Ode dial, .1 and .2 mean one and two thirds."""
+    found = re.findall(r"\d+(?:\.\d+)?", str(text))
+    if not found or len(found) > 2:
+        raise AidenError(f"grind_advice range must look like '4-9' or '6.1', got {text!r}")
+    values = [float(x) for x in found]
+    if thirds:
+        values = [int(v) + round((v - int(v)) * 10) / 3 for v in values]
+    return values
+
+
+def interpolate(points, x):
+    """Straight lines between points, carrying on past both ends."""
+    pairs = list(zip(points, points[1:]))
+    (x0, y0), (x1, y1) = next((p for p in pairs if x <= p[1][0]), pairs[-1])
+    return y0 + (x - x0) * (y1 - y0) / (x1 - x0)
+
+
+def grind_for(advice):
+    """Turn this coffee's published grind advice into one dial setting."""
     g = json.loads((HERE / "grinder.json").read_text())
-    low, high = g["scale"]
-    return {"grinder": g["name"], "setting": clamp(g["settings"][roast] + g["offset"], low, high)}
+    advice = advice or {}
+    unknown = sorted(set(advice) - {"grinder", "range", "words", "brew", "url"})
+    if unknown:
+        raise AidenError(f"unknown grind_advice fields: {', '.join(unknown)}")
+    brew = advice.get("brew") or "aiden"
+    if brew not in ("aiden", "pour-over"):
+        raise AidenError("grind_advice brew must be 'aiden' or 'pour-over'")
+
+    grinder = ascii_text(advice.get("grinder") or "").lower()
+    value, basis = None, None
+    if advice.get("range"):
+        shown = f"{advice['range']} on {advice.get('grinder') or 'an unnamed grinder'}, for {brew}"
+        is_ode = grinder in ("ode gen 2", "ode + ssp")
+        if is_ode or grinder == "encore":
+            numbers = dial_numbers(advice["range"], thirds=is_ode)
+            value = sum(numbers) / len(numbers)
+            if is_ode:
+                value = interpolate(g["ode_gen2_to_dial"], value - (grinder == "ode + ssp"))
+            if brew == "pour-over":
+                value += g["pour_over_to_aiden_clicks"]
+            basis = f"published for this coffee: {shown}"
+    if value is None and advice.get("words"):
+        word = ascii_text(advice["words"]).lower().replace(" ", "-")
+        if word not in g["words"]:
+            raise AidenError(f"grind_advice words must be one of: {', '.join(g['words'])}")
+        value, basis = g["words"][word], f"published for this coffee: \"{word}\""
+    if value is None:
+        value = g["usual"]
+        basis = "your usual setting: "
+        basis += (f"no conversion for {shown}" if advice.get("range")
+                  else "no grind advice found for this coffee")
+
+    setting = int(value + g["offset"] + 0.5)
+    limited = clamp(setting, g["finest"], g["coarsest"])
+    if limited != setting:
+        basis += f" (works out to {setting}, held to {limited})"
+    return {"grinder": g["name"], "setting": limited, "basis": basis}
 
 
 def validate(settings, title):
@@ -379,6 +431,7 @@ def csv_row(r):
         "batch_interval_s": s["batchPulsesInterval"],
         "batch_temps_c": "/".join(map(str, s["batchPulseTemperatures"])),
         "grinder": g["grinder"], "grind": g["setting"],
+        "grind_basis": g["basis"], "grind_url": (c.get("grind_advice") or {}).get("url"),
         "brew_link": r["brew_link"], "link_verified": r["link_verified"],
         "rules_version": r["rules_version"],
         "assumptions": "; ".join(r["assumptions"]), "feedback": r["feedback"],
@@ -400,11 +453,11 @@ def new_id(root, coffee):
     return f"{candidate}-v1"
 
 
-def new_record(root, coffee, settings, roast, **extra):
+def new_record(root, coffee, settings, **extra):
     record = {
         "id": new_id(root, coffee), "action": "created", "version": 1, "parent": None,
         "created_at": now(), "title": make_title(coffee), "coffee": coffee,
-        "settings": settings, "grind": grind_for(roast), "brew_link": None,
+        "settings": settings, "grind": grind_for(coffee.get("grind_advice")), "brew_link": None,
         "link_verified": False, "rules_version": RULES_VERSION,
         "reasons": [], "assumptions": [], "feedback": None,
     }
@@ -459,7 +512,7 @@ def card(r):
              if s["bloomEnabled"] else "bloom: off",
              "single: " + pours("ss", "ssPulseTemperatures"),
              "batch: " + pours("batch", "batchPulseTemperatures"),
-             f"grind: {g['setting']} on the {g['grinder']}"]
+             f"grind: {g['setting']} on the {g['grinder']}", f"grind basis: {g['basis']}"]
     lines += [f"why: {x}" for x in r["reasons"]]
     lines += [f"assumed: {x}" for x in r["assumptions"]]
     return "\n".join(lines)
@@ -481,8 +534,8 @@ def read_coffee(path):
 
 def cmd_make(a):
     coffee = read_coffee(a.coffee)
-    settings, roast, reasons, assumptions = build_profile(coffee)
-    r = new_record(a.root, coffee, settings, roast, reasons=reasons, assumptions=assumptions)
+    settings, _, reasons, assumptions = build_profile(coffee)
+    r = new_record(a.root, coffee, settings, reasons=reasons, assumptions=assumptions)
     save(a.root, r)
     show_with_payload(r)
 
@@ -490,13 +543,10 @@ def cmd_make(a):
 def cmd_import(a):
     coffee = read_coffee(a.coffee)
     shared = fetch_shared(a.url)
-    roast = classify_roast(coffee.get("roast"))
-    assumptions = [] if roast else ["Roast level not stated: grind assumes medium"]
-    r = new_record(a.root, coffee, {k: shared[k] for k in SETTINGS}, roast or "medium",
+    r = new_record(a.root, coffee, {k: shared[k] for k in SETTINGS},
                    action="imported", brew_link=f"https://brew.link/p/{link_code(a.url)}",
                    link_verified=True, rules_version=None,
-                   reasons=["the roaster's own Aiden profile, unchanged"],
-                   assumptions=assumptions)
+                   reasons=["a published Aiden profile for this coffee, unchanged"])
     save(a.root, r)
     print(card(r))
 

@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-RULES_VERSION = "4"
+RULES_VERSION = "5"
 SHARED_URL = "https://l8qtmnc692.execute-api.us-west-2.amazonaws.com/v1/shared/"
 USER_AGENT = "Fellow/5 CFNetwork/1568.300.101 Darwin/24.2.0"
 TITLE_MAX = 45  # the connector's limit; it adds "GPT: " in front

@@ -107,6 +107,11 @@ class Grind(unittest.TestCase):
         for ode, encore in [("6-7", 26), ("6.1-7.1", 26), ("7.1-8.1", 27), ("8-9", 28)]:
             self.assertEqual(self.grind(grinder="Ode Gen 2", range=ode)["setting"], encore, ode)
 
+    def test_pour_over_and_aiden_advice_agree(self):
+        # Same coffee, two kinds of advice: Fellow's pour-over 4-5 and Aiden 6-7.
+        self.assertEqual(self.grind(grinder="Ode Gen 2", range="4-5", brew="pour-over")["setting"], 26)
+        self.assertEqual(self.grind(grinder="Ode Gen 2", range="5-6")["setting"], 25)
+
     def test_other_sources(self):
         self.assertEqual(self.grind(grinder="Ode Gen 2", range="4–9")["setting"], 26)
         self.assertEqual(self.grind(grinder="Ode + SSP", range="7.1-8.1")["setting"], 26)

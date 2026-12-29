@@ -52,10 +52,10 @@ The main source is Fellow's own "Fellow's Take on..." recipe pages: 57 Aiden pro
 Each coffee's setting comes from the grind advice published for that coffee, converted to the owner's Baratza Encore (40 mm M3 burrs) and given as one number for every brew size.
 
 1. **A number for the Encore, Ode Gen 2 or Ode + SSP.** The middle of the published range is used. Fellow gives separate ranges for single serve and batch; the middle of the whole span is used because the owner does not change grind with volume.
-   - Ode Gen 2 to Encore uses the owner's own earlier brew guide, which paired the two for 24 coffees. It covers Ode 4.5 to 8.5; past that, 1 click per Ode number is an estimate.
+   - Ode Gen 2 to Encore uses the owner's own earlier brew guide, which paired the two for 24 coffees brewed on the Aiden. It covers Ode 6.5 to 8.5. Outside that, 1 click per Ode number is an estimate. Its V60 pairs are not used here, because they made Aiden settings about 2 clicks too fine.
    - Ode + SSP reads 1 higher than Ode Gen 2 on Fellow's pages.
    - Pour-over advice gets 2 clicks coarser, the typical gap on 40 of Fellow's pages.
 2. **Words such as "medium-fine".** Rough estimates.
-3. **Nothing published.** The owner's usual setting, 26, and the reply says so.
+3. **Nothing published.** The owner's usual setting, 26, and the reply says so. Across their logged Aiden brews, 26 and 27 rated about the same. The cups they called bitter or drying, where a grind was logged, were all at 26, so the first move for those is 27.
 
 Results are held between 22 and 32. No conversion is attempted for other grinders or for microns, because no reliable one was found. Encore ESP numbers do not apply; that grinder has different burrs. Fellow's pages show no clear link between roast level and grind, so roast does not change it.

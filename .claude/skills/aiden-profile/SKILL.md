@@ -1,6 +1,6 @@
 ---
 name: aiden-profile
-description: Make a Fellow Aiden brew profile from a coffee link, bag photo or coffee name, get a brew.link to install it, and log it to profiles.csv. Also adjusts a saved profile from taste feedback such as "that was sour". Use whenever the user shares a coffee or roaster page, a photo of a coffee bag, or says how an Aiden brew tasted.
+description: Make a Fellow Aiden brew profile from a coffee link, bag photo or coffee name, get a brew.link to install it, and log it in the public repository. Also saves ratings and tasting notes for a brew, and adjusts a saved profile from taste feedback such as "that was sour". Use whenever the user shares a coffee or roaster page, a photo of a coffee bag, or says how an Aiden brew tasted.
 ---
 
 # Aiden profile
@@ -52,8 +52,8 @@ Run commands from the repository root. `AIDEN` below means `python3 .claude/skil
    - Never write a link the tool did not return.
    - If the connector is missing, busy or fails, carry on without a link and say why in one line. If it named a wrong value, fix the cause and try once more.
    - If `link` cannot reach Fellow, use `--unchecked` and say it was not checked. If it reports a mismatch, do not share the link.
-6. **Save it.** Commit `profiles/` and `profiles.csv`, then `git push origin HEAD:main`.
-   - If the push is rejected as out of date: `git fetch origin main`, `git rebase origin/main`, push again. If `profiles.csv` conflicts, run `AIDEN csv` and `git add profiles.csv`.
+6. **Save it.** Commit `profiles/` and `README.md` (the script rebuilds its table), then `git push origin HEAD:main`.
+   - If the push is rejected as out of date: `git fetch origin main`, `git rebase origin/main`, push again. If the table in `README.md` conflicts, run `AIDEN table`, check no conflict marks are left, and `git add README.md`.
    - If pushing to `main` is not allowed, push the current branch and tell the user the profile is not in the public log yet.
 7. **Reply** in this shape, and no longer:
 
@@ -70,12 +70,15 @@ Run commands from the repository root. `AIDEN` below means `python3 .claude/skil
 ## Taste feedback
 
 1. Find the profile: `AIDEN list` is newest first. Use the newest unless the user names another.
-2. Pick the one word that fits best: `sour`, `bitter`, `weak`, `strong`, `harsh` (drying, astringent). If the feedback conflicts, such as sour and bitter together, ask which is stronger.
-3. `AIDEN revise ID WORD`, then steps 5 to 7 above. In the reply, say what changed and give the grind tip.
+2. **Save the brew first**, on the version they drank, good or bad: `AIDEN brew ID --rating 4 --grind 26 --notes "juicy, a bit dry at the end"`.
+   - Include only what they said. Leave out `--rating` or `--grind` if they gave none; never turn words into stars. Add `--date YYYY-MM-DD` if it was not today.
+   - Notes are public. Keep their words about the coffee and leave out anything personal.
+3. If they want it changed, or name a fault, pick the one word that fits best: `sour`, `bitter`, `weak`, `strong`, `harsh` (drying, astringent). If the feedback conflicts, such as sour and bitter together, ask which is stronger.
+4. `AIDEN revise ID WORD`, then steps 5 to 7 above. In the reply, say what changed and give the grind tip.
 
 If the user says which grind worked, compare it with the suggested one. If it differs and the same gap shows up on two or more coffees, change `offset` in `grinder.json` by that many clicks. If they name a new everyday setting, change `usual`. Give one grind setting for all brew sizes; the owner does not change grind with volume. Commit it with the profile.
 
-"That was great" needs no new version. Say so and stop.
+"That was great" needs no new version. Save the brew, commit and push as in step 6 above, say so and stop.
 
 ## Brewshare
 

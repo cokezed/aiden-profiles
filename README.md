@@ -2,16 +2,23 @@
 
 Brew profiles for the [Fellow Aiden](https://fellowproducts.com), and the Claude skill that makes them.
 
-Send Claude a link to a coffee, a photo of the bag, or just its name. You get a brew.link that installs the profile on your Aiden, a grind setting, and a new row in the log.
+Send Claude a link to a coffee, a photo of the bag, or just its name. You get a brew.link that installs the profile on your Aiden, a grind setting, and a new row in the table below.
 
-- **[profiles.csv](profiles.csv)**: every profile, one row each
-- **[profiles/](profiles)**: the same profiles in full, with the reason for each choice
+## Profiles
+
+<!-- profiles:start -->
+| Coffee | Process | Recipe | Grind | Rating | Notes | Install |
+|---|---|---|---|---|---|---|
+| [DAK Rhubarb Fizz](https://www.dakcoffeeroasters.com/product/rhubarb-fizz/) | Washed | 1:16.5, 205→201°F | 26 | *not rated yet* |  | [Install](https://brew.link/p/8SSx) |
+<!-- profiles:end -->
+
+Newest first, latest version of each. Temperatures are for a single serving, and grind is on a Baratza Encore. [profiles/](profiles) has every version in full, with batch settings, the reason for each choice and every brew.
 
 ## Use it
 
 1. Add the [Aiden Profile Creator](https://github.com/GabrielGLevine/aiden-profile-creator) connector to Claude: [Customize > Connectors](https://claude.ai/customize/connectors), add a custom connector with no sign-in and the URL `https://aiden-profile-mcp-w5buzrolhq-uc.a.run.app/mcp`.
 2. In the Claude app, start a Claude Code session on this repository.
-3. Send a coffee. Later, say how it tasted ("that was sour") to get an adjusted version.
+3. Send a coffee. Later, say how it tasted ("4 stars at 26, a bit sour") to save a rating and, if it needs one, get an adjusted version.
 
 To use your own grinder, fork this repository and edit [grinder.json](.claude/skills/aiden-profile/grinder.json).
 

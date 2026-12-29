@@ -1,5 +1,4 @@
 import contextlib
-import csv
 import io
 import json
 import sys
@@ -178,8 +177,8 @@ class Commands(unittest.TestCase):
         return [r["id"] for r in aiden.load_all(self.root)]
 
     def rows(self):
-        with open(self.root / "profiles.csv", newline="") as f:
-            return list(csv.DictReader(f))
+        lines = (self.root / "README.md").read_text().splitlines()
+        return [x for x in lines if x.startswith("| ")][1:]
 
     def test_make_link_revise(self):
         code, out, _ = self.run_cmd("make", self.coffee)
@@ -190,7 +189,7 @@ class Commands(unittest.TestCase):
 
         with mock.patch.object(aiden, "fetch_shared", return_value=dict(payload)):
             self.assertEqual(self.run_cmd("link", pid, "https://brew.link/p/AbC1")[0], 0)
-        self.assertEqual(self.rows()[0]["brew_link"], "https://brew.link/p/AbC1")
+        self.assertIn("[Install](https://brew.link/p/AbC1)", self.rows()[0])
 
         self.assertEqual(self.run_cmd("revise", pid, "sour")[0], 0)
         self.assertEqual(self.run_cmd("revise", pid, "bitter")[0], 0)
@@ -198,7 +197,8 @@ class Commands(unittest.TestCase):
         self.assertEqual(sorted(r), [1, 2, 3])
         self.assertEqual((r[2]["parent"], r[2]["brew_link"]), (pid, None))
         self.assertTrue(r[3]["title"].endswith("v3"))
-        self.assertEqual(len(self.rows()), 3)
+        self.assertEqual(len(self.rows()), 1)  # only the latest version is shown
+        self.assertIn("Onyx Ginimao v3 |", self.rows()[0])
 
     def test_mismatched_link_is_not_saved(self):
         self.run_cmd("make", self.coffee)
@@ -220,13 +220,47 @@ class Commands(unittest.TestCase):
         with mock.patch.object(aiden, "fetch_shared", return_value=shared):
             code, *_ = self.run_cmd("import", self.coffee, "https://brew.link/p/DCCk/drip")
         self.assertEqual(code, 0)
-        row = self.rows()[0]
-        self.assertEqual((row["action"], row["ratio"], row["brew_link"]),
-                         ("imported", "17", "https://brew.link/p/DCCk"))
+        self.assertEqual(aiden.load_all(self.root)[0]["action"], "imported")
+        self.assertIn("1:17, ", self.rows()[0])
+        self.assertIn("(https://brew.link/p/DCCk)", self.rows()[0])
 
-    def test_csv_cannot_run_formulas(self):
+    def test_brews(self):
         self.run_cmd("make", self.coffee)
-        self.assertEqual(self.rows()[0]["origin"], "'=HYPERLINK(1)")
+        pid = self.ids()[0]
+        self.assertIn("| 26 | *not rated yet* |", self.rows()[0])
+        self.assertEqual(self.run_cmd("brew", pid, "--rating", 3.5, "--grind", 27,
+                                      "--notes", "juicy | dry")[0], 0)
+        self.assertIn("| 27 | 3.5/5 | juicy \\| dry |", self.rows()[0])
+        self.run_cmd("brew", pid, "--notes", "again")  # no stars, so the rated brew stays shown
+        self.assertIn("3.5/5", self.rows()[0])
+        self.assertEqual(len(aiden.load(self.root, pid)["brews"]), 2)
+        self.run_cmd("revise", pid, "sour")
+        self.assertEqual(aiden.load(self.root, pid[:-1] + "2")["brews"], [])
+        self.assertIn("not rated yet", self.rows()[0])
+        for bad in (["--rating", 6], ["--rating", "nan"], ["--grind", 41], ["--date", "today"], []):
+            self.assertEqual(self.run_cmd("brew", pid, *bad)[0], 1, bad)
+        self.assertEqual(len(aiden.load(self.root, pid)["brews"]), 2)
+
+    def test_table_keeps_the_rest_of_the_readme(self):
+        readme = self.root / "README.md"
+        readme.write_text(f"# Top\n{aiden.TABLE_START}\nold\n{aiden.TABLE_END}\nbottom\n")
+        self.run_cmd("make", self.coffee)
+        text = readme.read_text()
+        self.assertTrue(text.startswith("# Top\n") and text.endswith("\nbottom\n"))
+        self.assertNotIn("old", text)
+        readme.write_text("no markers")
+        self.assertEqual(self.run_cmd("table")[0], 1)
+        self.assertEqual(readme.read_text(), "no markers")
+
+    def test_page_text_cannot_add_markup(self):
+        self.coffee.write_text(json.dumps({
+            "name": "a|b [x](http://evil.example) <img src=x>\n@someone",
+            "process": "Washed", "source_url": "javascript:alert(1)"}))
+        self.run_cmd("make", self.coffee)
+        self.assertEqual(len(self.rows()), 1)
+        row = self.rows()[0]
+        for bad in ("a|b", "[x]", "://", "<img", "@", "javascript"):
+            self.assertNotIn(bad, row)
 
     def test_plain_errors(self):
         self.coffee.write_text('{"name": "x", "colour": 1}')

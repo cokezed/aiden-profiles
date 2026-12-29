@@ -4,7 +4,6 @@
 Standard library only. Run `aiden.py --help` for the commands.
 """
 import argparse
-import csv
 import json
 import os
 import re
@@ -52,15 +51,7 @@ SETTINGS = [
     "batchPulsesEnabled", "batchPulsesNumber", "batchPulsesInterval",
     "batchPulseTemperatures",
 ]
-CSV_COLUMNS = [
-    "created_at", "action", "id", "version", "parent", "roaster", "coffee",
-    "origin", "variety", "process", "roast", "altitude_m", "tasting_notes",
-    "source_type", "source_url", "ratio", "bloom_ratio", "bloom_s", "bloom_c",
-    "ss_pulses", "ss_interval_s", "ss_temps_c", "batch_pulses",
-    "batch_interval_s", "batch_temps_c", "grinder", "grind", "grind_basis",
-    "grind_url", "brew_link",
-    "link_verified", "rules_version", "assumptions", "feedback",
-]
+TABLE_START, TABLE_END = "<!-- profiles:start -->", "<!-- profiles:end -->"
 
 
 class AidenError(Exception):
@@ -372,6 +363,10 @@ def profiles_dir(root):
     return Path(root) / "profiles"
 
 
+def stem(pid):
+    return re.sub(r"-v\d+$", "", pid)
+
+
 def record_path(root, pid):
     if not re.fullmatch(r"[a-z0-9-]+", pid):
         raise AidenError(f"not a profile id: {pid}")
@@ -395,49 +390,58 @@ def save(root, record):
     profiles_dir(root).mkdir(parents=True, exist_ok=True)
     text = json.dumps(record, indent=2, ensure_ascii=False) + "\n"
     record_path(root, record["id"]).write_text(text)
-    write_csv(root)
+    write_table(root)
 
 
-def write_csv(root):
-    with open(Path(root) / "profiles.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, CSV_COLUMNS, lineterminator="\n")
-        w.writeheader()
-        w.writerows(csv_row(r) for r in load_all(root))
+def write_table(root):
+    """Rebuild the table in README.md from profiles/: one row a coffee, newest first."""
+    path = Path(root) / "README.md"
+    text = path.read_text(encoding="utf-8") if path.exists() else f"{TABLE_START}\n{TABLE_END}\n"
+    if text.count(TABLE_START) != 1 or text.count(TABLE_END) != 1:
+        raise AidenError(f"README.md needs one {TABLE_START} line and one {TABLE_END} line")
+    before, rest = text.split(TABLE_START)
+    if TABLE_END not in rest:
+        raise AidenError("README.md has the profile table markers in the wrong order")
+    after = rest.split(TABLE_END)[1]
+    latest = {}
+    for r in load_all(root):
+        key = stem(r["id"])
+        if key not in latest or r["version"] > latest[key]["version"]:
+            latest[key] = r
+    records = sorted(latest.values(), key=lambda r: (r["created_at"], r["id"]), reverse=True)
+    lines = ["| Coffee | Process | Recipe | Grind | Rating | Notes | Install |",
+             "|---|---|---|---|---|---|---|"] + [table_row(r) for r in records]
+    path.write_text(before + "\n".join([TABLE_START, *lines, TABLE_END]) + after,
+                    encoding="utf-8")
 
 
-def csv_safe(value):
-    """Stop spreadsheet apps from running text copied off a web page as a formula."""
-    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
-        return "'" + value
-    return value
+def md(text):
+    """Make text copied off a web page safe inside a Markdown table cell."""
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    text = re.sub(r"([\\`*_\[\]|~!#])", r"\\\1", text)
+    return text.replace("@", "&#64;").replace("://", "&#58;//").replace("www.", "www&#46;")
 
 
-def csv_row(r):
-    c, s, g = r["coffee"], r["settings"], r["grind"]
-    notes = c.get("tasting_notes")
-    row = {
-        "created_at": r["created_at"], "action": r["action"], "id": r["id"],
-        "version": r["version"], "parent": r["parent"],
-        "roaster": c.get("roaster"), "coffee": c.get("name"),
-        "origin": c.get("origin"), "variety": c.get("variety"),
-        "process": c.get("process"), "roast": c.get("roast"),
-        "altitude_m": c.get("altitude_m"),
-        "tasting_notes": "; ".join(notes) if isinstance(notes, list) else notes,
-        "source_type": c.get("source_type"), "source_url": c.get("source_url"),
-        "ratio": s["ratio"], "bloom_ratio": s["bloomRatio"],
-        "bloom_s": s["bloomDuration"], "bloom_c": s["bloomTemperature"],
-        "ss_pulses": s["ssPulsesNumber"], "ss_interval_s": s["ssPulsesInterval"],
-        "ss_temps_c": "/".join(map(str, s["ssPulseTemperatures"])),
-        "batch_pulses": s["batchPulsesNumber"],
-        "batch_interval_s": s["batchPulsesInterval"],
-        "batch_temps_c": "/".join(map(str, s["batchPulseTemperatures"])),
-        "grinder": g["grinder"], "grind": g["setting"],
-        "grind_basis": g["basis"], "grind_url": (c.get("grind_advice") or {}).get("url"),
-        "brew_link": r["brew_link"], "link_verified": r["link_verified"],
-        "rules_version": r["rules_version"],
-        "assumptions": "; ".join(r["assumptions"]), "feedback": r["feedback"],
-    }
-    return {k: csv_safe(v) for k, v in row.items()}
+def table_row(r):
+    c, s = r["coffee"], r["settings"]
+    name = md(" ".join(x for x in (c.get("roaster"), c["name"]) if x))
+    url = c.get("source_url") or ""
+    if re.fullmatch(r"https?://[^\s<>|()\[\]\\\"`]+", url):
+        name = f"[{name}]({url})"
+    if r["version"] > 1:
+        name += f" v{r['version']}"
+    temps = [fahrenheit(t) for t in s["ssPulseTemperatures"]]
+    pours = temps[0] if temps[0] == temps[-1] else f"{temps[0]}→{temps[-1]}"
+    brews = r.get("brews") or []
+    rated = [b for b in brews if b["rating"] is not None]
+    brew = (rated or brews or [{}])[-1]
+    rating = f"{brew['rating']:g}/5" if rated else "*not rated yet*"
+    return "| " + " | ".join([
+        name, md(c.get("process")), f"1:{s['ratio']}, {pours}°F",
+        str(brew.get("grind") or r["grind"]["setting"]), rating, md(brew.get("notes")),
+        f"[Install]({r['brew_link']})" if r["brew_link"] else "no link",
+    ]) + " |"
 
 
 def now():
@@ -460,7 +464,7 @@ def new_record(root, coffee, settings, **extra):
         "created_at": now(), "title": make_title(coffee), "coffee": coffee,
         "settings": settings, "grind": grind_for(coffee.get("grind_advice")), "brew_link": None,
         "link_verified": False, "rules_version": RULES_VERSION,
-        "reasons": [], "assumptions": [], "feedback": None,
+        "reasons": [], "assumptions": [], "feedback": None, "brews": [],
     }
     record.update(extra)
     return record
@@ -569,19 +573,37 @@ def cmd_link(a):
 
 def cmd_revise(a):
     old = load(a.root, a.id)
-    stem = re.sub(r"-v\d+$", "", old["id"])
-    versions = [int(m.group(1)) for p in profiles_dir(a.root).glob(f"{stem}-v*.json")
-                if (m := re.fullmatch(re.escape(stem) + r"-v(\d+)", p.stem))]
+    base = stem(old["id"])
+    versions = [int(m.group(1)) for p in profiles_dir(a.root).glob(f"{base}-v*.json")
+                if (m := re.fullmatch(re.escape(base) + r"-v(\d+)", p.stem))]
     version = max(versions) + 1
     r = json.loads(json.dumps(old))
-    r.update(id=f"{stem}-v{version}", action="revised", version=version, parent=old["id"],
+    r.update(id=f"{base}-v{version}", action="revised", version=version, parent=old["id"],
              created_at=now(), title=make_title(old["coffee"], version),
              settings=adjust(old["settings"], a.said), brew_link=None, link_verified=False,
-             feedback=a.said, reasons=[f"tasted {a.said}: {FEEDBACK[a.said]}"])
+             feedback=a.said, brews=[], reasons=[f"tasted {a.said}: {FEEDBACK[a.said]}"])
     save(a.root, r)
     show_with_payload(r)
     if GRIND_TIP[a.said]:
         print("\ngrind tip: " + GRIND_TIP[a.said])
+
+
+def cmd_brew(a):
+    r = load(a.root, a.id)
+    if a.rating is None and a.grind is None and not a.notes:
+        raise AidenError("give a rating, a grind or notes")
+    if a.rating is not None and not 0 <= a.rating <= 5:
+        raise AidenError(f"rating must be 0-5, got {a.rating:g}")
+    if a.grind is not None and not 1 <= a.grind <= 40:
+        raise AidenError(f"grind must be 1-40, got {a.grind}")
+    try:
+        day = date.fromisoformat(a.date).isoformat() if a.date else date.today().isoformat()
+    except ValueError:
+        raise AidenError(f"date must look like 2026-12-29, got {a.date}") from None
+    brew = {"date": day, "grind": a.grind, "rating": a.rating, "notes": a.notes}
+    r.setdefault("brews", []).append(brew)
+    save(a.root, r)
+    print(f"saved brew {len(r['brews'])} of {r['id']}: {json.dumps(brew, ensure_ascii=False)}")
 
 
 def cmd_list(a):
@@ -596,15 +618,15 @@ def cmd_show(a):
     show_with_payload(load(a.root, a.id))
 
 
-def cmd_csv(a):
-    write_csv(a.root)
-    print(f"profiles.csv rebuilt from {len(load_all(a.root))} profiles")
+def cmd_table(a):
+    write_table(a.root)
+    print(f"README.md table rebuilt from {len(load_all(a.root))} profiles")
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--root", default=os.environ.get("AIDEN_ROOT", REPO),
-                   help="folder that holds profiles/ and profiles.csv")
+                   help="folder that holds profiles/ and README.md")
     sub = p.add_subparsers(required=True)
 
     def command(name, func, text):
@@ -624,9 +646,15 @@ def main(argv=None):
     c = command("revise", cmd_revise, "make the next version from taste feedback")
     c.add_argument("id")
     c.add_argument("said", choices=list(FEEDBACK))
+    c = command("brew", cmd_brew, "record how a brew of a profile tasted")
+    c.add_argument("id")
+    c.add_argument("--rating", type=float, help="stars, 0-5")
+    c.add_argument("--grind", type=int, help="the dial setting that was used")
+    c.add_argument("--notes", help="how it tasted, in the owner's words")
+    c.add_argument("--date", help="YYYY-MM-DD, today if left out")
     command("show", cmd_show, "print one profile").add_argument("id")
     command("list", cmd_list, "list profiles, newest first")
-    command("csv", cmd_csv, "rebuild profiles.csv from profiles/")
+    command("table", cmd_table, "rebuild the README.md table from profiles/")
     a = p.parse_args(argv)
     try:
         a.func(a)

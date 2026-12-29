@@ -72,6 +72,8 @@ Run commands from the repository root. `AIDEN` below means `python3 .claude/skil
 1. Find the profile: `AIDEN list` is newest first. Use the newest unless the user names another.
 2. **Save the brew first**, on the version they drank, good or bad: `AIDEN brew ID --rating 4 --grind 26 --notes "juicy, a bit dry at the end"`.
    - Include only what they said. Leave out `--rating` or `--grind` if they gave none; never turn words into stars. Add `--date YYYY-MM-DD` if it was not today.
+   - If they gave amounts, add `--dose` in grams and `--water` in ml (1 oz is 29.57 ml).
+   - More details about a brew that is already saved: same command with `--last`, which updates it instead of adding another.
    - Notes are public. Keep their words about the coffee and leave out anything personal.
 3. If they want it changed, or name a fault, pick the one word that fits best: `sour`, `bitter`, `weak`, `strong`, `harsh` (drying, astringent). If the feedback conflicts, such as sour and bitter together, ask which is stronger.
 4. `AIDEN revise ID WORD`, then steps 5 to 7 above. In the reply, say what changed and give the grind tip.

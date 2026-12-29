@@ -590,18 +590,32 @@ def cmd_revise(a):
 
 def cmd_brew(a):
     r = load(a.root, a.id)
-    if a.rating is None and a.grind is None and not a.notes:
-        raise AidenError("give a rating, a grind or notes")
+    given = {k: v for k, v in (("grind", a.grind), ("dose_g", a.dose), ("water_ml", a.water),
+                               ("rating", a.rating), ("notes", a.notes)) if v not in (None, "")}
+    if not given:
+        raise AidenError("give a rating, grind, dose, water or notes")
     if a.rating is not None and not 0 <= a.rating <= 5:
         raise AidenError(f"rating must be 0-5, got {a.rating:g}")
     if a.grind is not None and not 1 <= a.grind <= 40:
         raise AidenError(f"grind must be 1-40, got {a.grind}")
+    if a.dose is not None and not 5 <= a.dose <= 120:
+        raise AidenError(f"dose must be 5-120 g, got {a.dose:g}")
+    if a.water is not None and not 100 <= a.water <= 1600:
+        raise AidenError(f"water must be 100-1600 ml, got {a.water}")
     try:
-        day = date.fromisoformat(a.date).isoformat() if a.date else date.today().isoformat()
+        day = date.fromisoformat(a.date).isoformat() if a.date else None
     except ValueError:
         raise AidenError(f"date must look like 2026-12-29, got {a.date}") from None
-    brew = {"date": day, "grind": a.grind, "rating": a.rating, "notes": a.notes}
-    r.setdefault("brews", []).append(brew)
+    brews = r.setdefault("brews", [])
+    if a.last and not brews:
+        raise AidenError("this profile has no saved brew to add to")
+    if not a.last:
+        brews.append({"date": date.today().isoformat(), "grind": None, "dose_g": None,
+                      "water_ml": None, "rating": None, "notes": None})
+    brew = brews[-1]
+    brew.update(given)
+    if day:
+        brew["date"] = day
     save(a.root, r)
     print(f"saved brew {len(r['brews'])} of {r['id']}: {json.dumps(brew, ensure_ascii=False)}")
 
@@ -650,6 +664,10 @@ def main(argv=None):
     c.add_argument("id")
     c.add_argument("--rating", type=float, help="stars, 0-5")
     c.add_argument("--grind", type=int, help="the dial setting that was used")
+    c.add_argument("--dose", type=float, help="grams of coffee")
+    c.add_argument("--water", type=int, help="millilitres of water")
+    c.add_argument("--last", action="store_true",
+                   help="add to or correct the newest saved brew instead of saving another")
     c.add_argument("--notes", help="how it tasted, in the owner's words")
     c.add_argument("--date", help="YYYY-MM-DD, today if left out")
     command("show", cmd_show, "print one profile").add_argument("id")

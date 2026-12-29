@@ -231,13 +231,20 @@ class Commands(unittest.TestCase):
         self.assertEqual(self.run_cmd("brew", pid, "--rating", 3.5, "--grind", 27,
                                       "--notes", "juicy | dry")[0], 0)
         self.assertIn("| 27 | 3.5/5 | juicy \\| dry |", self.rows()[0])
+        self.assertEqual(self.run_cmd("brew", pid, "--last", "--rating", 4, "--dose", 56,
+                                      "--water", 946)[0], 0)
+        brew, = aiden.load(self.root, pid)["brews"]
+        self.assertEqual((brew["rating"], brew["grind"], brew["dose_g"], brew["water_ml"], brew["notes"]),
+                         (4, 27, 56, 946, "juicy | dry"))
+        self.run_cmd("brew", pid, "--last", "--rating", 3.5)
         self.run_cmd("brew", pid, "--notes", "again")  # no stars, so the rated brew stays shown
         self.assertIn("3.5/5", self.rows()[0])
         self.assertEqual(len(aiden.load(self.root, pid)["brews"]), 2)
         self.run_cmd("revise", pid, "sour")
         self.assertEqual(aiden.load(self.root, pid[:-1] + "2")["brews"], [])
         self.assertIn("not rated yet", self.rows()[0])
-        for bad in (["--rating", 6], ["--rating", "nan"], ["--grind", 41], ["--date", "today"], []):
+        for bad in (["--rating", 6], ["--rating", "nan"], ["--grind", 41], ["--date", "today"], ["--dose", 500],
+                    ["--water", 32], ["--last"], []):
             self.assertEqual(self.run_cmd("brew", pid, *bad)[0], 1, bad)
         self.assertEqual(len(aiden.load(self.root, pid)["brews"]), 2)
 

@@ -69,9 +69,11 @@
   "brews": [
     {
       "date": "2026-12-29",
-      "grind": null,
-      "rating": null,
-      "notes": "Fantastic. Bright and syrupy sweet with the berry rhubarb flavor"
+      "grind": 26,
+      "rating": 5.0,
+      "notes": "Fantastic. Bright and syrupy sweet with the berry rhubarb flavor",
+      "dose_g": 56.0,
+      "water_ml": 946
     }
   ]
 }

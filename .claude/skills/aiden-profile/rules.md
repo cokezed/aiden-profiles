@@ -45,6 +45,6 @@ Two sets of existing Aiden recipes, compared on single-serve temperatures:
 
 ## Grind
 
-`grinder.json` holds dial settings for a Baratza Encore with 40 mm M3 burrs. 26 for a light single serve is the owner's working setting. The rest are estimates stepped from it, including both batch sizes. Encore ESP charts do not apply; that grinder has different burrs.
+`grinder.json` holds dial settings for a Baratza Encore with 40 mm M3 burrs. 26 is the owner's working setting. The medium-dark and dark settings are estimates stepped from it. Encore ESP charts do not apply; that grinder has different burrs.
 
-Sizes follow Fellow's ranges: single serve up to 450 ml, small batch 451-750 ml, large batch 751-1500 ml.
+Each roast has one setting for every brew size. That is the owner's choice. Fellow's own guide does suggest going coarser for bigger batches, so if a full carafe drains slowly, overflows or tastes bitter, try 1-2 clicks coarser.

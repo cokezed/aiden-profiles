@@ -58,9 +58,8 @@ CSV_COLUMNS = [
     "origin", "variety", "process", "roast", "altitude_m", "tasting_notes",
     "source_type", "source_url", "ratio", "bloom_ratio", "bloom_s", "bloom_c",
     "ss_pulses", "ss_interval_s", "ss_temps_c", "batch_pulses",
-    "batch_interval_s", "batch_temps_c", "grinder", "grind_single",
-    "grind_small_batch", "grind_large_batch", "brew_link", "link_verified",
-    "rules_version", "assumptions", "feedback",
+    "batch_interval_s", "batch_temps_c", "grinder", "grind", "brew_link",
+    "link_verified", "rules_version", "assumptions", "feedback",
 ]
 
 
@@ -234,8 +233,7 @@ def build_profile(coffee, today=None):
 def grind_for(roast):
     g = json.loads((HERE / "grinder.json").read_text())
     low, high = g["scale"]
-    out = {k: clamp(v + g["offset"], low, high) for k, v in g["settings"][roast].items()}
-    return {"grinder": g["name"], **out}
+    return {"grinder": g["name"], "setting": clamp(g["settings"][roast] + g["offset"], low, high)}
 
 
 def validate(settings, title):
@@ -380,8 +378,7 @@ def csv_row(r):
         "batch_pulses": s["batchPulsesNumber"],
         "batch_interval_s": s["batchPulsesInterval"],
         "batch_temps_c": "/".join(map(str, s["batchPulseTemperatures"])),
-        "grinder": g["grinder"], "grind_single": g["single"],
-        "grind_small_batch": g["small_batch"], "grind_large_batch": g["large_batch"],
+        "grinder": g["grinder"], "grind": g["setting"],
         "brew_link": r["brew_link"], "link_verified": r["link_verified"],
         "rules_version": r["rules_version"],
         "assumptions": "; ".join(r["assumptions"]), "feedback": r["feedback"],
@@ -462,8 +459,7 @@ def card(r):
              if s["bloomEnabled"] else "bloom: off",
              "single: " + pours("ss", "ssPulseTemperatures"),
              "batch: " + pours("batch", "batchPulseTemperatures"),
-             f"grind ({g['grinder']}): {g['single']} single / {g['small_batch']} small batch / "
-             f"{g['large_batch']} large batch"]
+             f"grind: {g['setting']} on the {g['grinder']}"]
     lines += [f"why: {x}" for x in r["reasons"]]
     lines += [f"assumed: {x}" for x in r["assumptions"]]
     return "\n".join(lines)

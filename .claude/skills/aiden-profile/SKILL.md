@@ -50,7 +50,7 @@ Run commands from the repository root. `AIDEN` below means `python3 .claude/skil
    > **Onyx Colombia Aponte Village Honey**
    > [Install on your Aiden](https://brew.link/p/XXXX) (shows up as "GPT: ...")
    >
-   > Grind **26** for one cup, 28 small batch, 30 full carafe
+   > Grind **26**
    > 1:15.5, bloom 30 s, 4 pours from 201F down to 196F
    >
    > Light honey, so it starts a little cooler than a washed coffee. *Assumed: ...*
@@ -63,7 +63,7 @@ Run commands from the repository root. `AIDEN` below means `python3 .claude/skil
 2. Pick the one word that fits best: `sour`, `bitter`, `weak`, `strong`, `harsh` (drying, astringent). If the feedback conflicts, such as sour and bitter together, ask which is stronger.
 3. `AIDEN revise ID WORD`, then steps 5 to 7 above. In the reply, say what changed and give the grind tip.
 
-If the user says which grind worked, compare it with the suggested one. If it differs, update `offset` in `grinder.json` when all sizes seem off, or the single cell when only that one is. Commit it with the profile.
+If the user says which grind worked, compare it with the suggested one. If it differs, update `offset` in `grinder.json` when every roast seems off, or the one roast's setting when only that one is. Give one grind setting for all brew sizes; the owner does not change grind with volume. Commit it with the profile.
 
 "That was great" needs no new version. Say so and stop.
 

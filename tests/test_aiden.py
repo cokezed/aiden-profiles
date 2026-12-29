@@ -65,6 +65,10 @@ class Rules(unittest.TestCase):
                     aiden.validate(s, "x")
                     aiden.grind_for(r)
 
+    def test_one_grind_setting_per_roast(self):
+        self.assertEqual(aiden.grind_for("light")["setting"], 26)
+        self.assertEqual(aiden.grind_for("dark")["setting"], 28)
+
     def test_classify(self):
         roasts = {"Light": "light", "Light - Medium": "medium-light", "Medium/Dark": "medium-dark",
                   "Expressive light": "light", "Moderate": "medium", "Full City": None, "": None}

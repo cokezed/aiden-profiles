@@ -65,5 +65,13 @@
     "pours centred on the roaster's 95C"
   ],
   "assumptions": [],
-  "feedback": null
+  "feedback": null,
+  "brews": [
+    {
+      "date": "2026-12-29",
+      "grind": null,
+      "rating": null,
+      "notes": "Fantastic. Bright and syrupy sweet with the berry rhubarb flavor"
+    }
+  ]
 }

@@ -9,7 +9,7 @@ Send Claude a link to a coffee, a photo of the bag, or just its name. You get a 
 <!-- profiles:start -->
 | Coffee | Process | Recipe | Grind | Rating | Notes | Install |
 |---|---|---|---|---|---|---|
-| [DAK Rhubarb Fizz](https://www.dakcoffeeroasters.com/product/rhubarb-fizz/) | Washed | 1:16.5, 205→201°F | 26 | *not rated yet* |  | [Install](https://brew.link/p/8SSx) |
+| [DAK Rhubarb Fizz](https://www.dakcoffeeroasters.com/product/rhubarb-fizz/) | Washed | 1:16.5, 205→201°F | 26 | *not rated yet* | Fantastic. Bright and syrupy sweet with the berry rhubarb flavor | [Install](https://brew.link/p/8SSx) |
 <!-- profiles:end -->
 
 Newest first, latest version of each. Temperatures are for a single serving, and grind is on a Baratza Encore. [profiles/](profiles) has every version in full, with batch settings, the reason for each choice and every brew.

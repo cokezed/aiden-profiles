@@ -49,7 +49,7 @@ The main source is Fellow's own "Fellow's Take on..." recipe pages: 57 Aiden pro
 
 ## Dose
 
-The printed doses are for the owner's two usual brews, 32 oz and 15 oz, set in `grinder.json`. They use 950 ml and 450 ml because the Aiden seems to round ounces that way: at 1:16.5 it asked for 54.5 g for 30 oz, which is exactly 900 ml. Doses are whole grams, so they can differ from the Aiden's by about half a gram.
+The printed doses are for the owner's two usual brews, 32 oz and 15 oz, set in `grinder.json`. They use 950 ml and 450 ml because the Aiden seems to round ounces that way: at 1:16.5 it asked for 54.5 g for 30 oz, which is exactly 900 ml. Doses are given to 0.1 g, like the Aiden and the owner's scale.
 
 ## Grind
 

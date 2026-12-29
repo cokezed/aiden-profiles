@@ -281,9 +281,9 @@ def grind_for(advice):
 
 
 def doses(ratio):
-    """Whole grams of coffee for each of the owner's usual brew sizes."""
+    """Grams of coffee, to 0.1, for each of the owner's usual brew sizes."""
     sizes = json.loads((HERE / "grinder.json").read_text())["brew_sizes_ml"]
-    return {size: int(ml / ratio + 0.5) for size, ml in sizes.items()}
+    return {size: int(ml / ratio * 10 + 0.5) / 10 for size, ml in sizes.items()}
 
 
 def validate(settings, title):

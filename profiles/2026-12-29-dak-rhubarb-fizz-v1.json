@@ -1,0 +1,69 @@
+{
+  "id": "2026-12-29-dak-rhubarb-fizz-v1",
+  "action": "created",
+  "version": 1,
+  "parent": null,
+  "created_at": "2026-12-29T15:58:59Z",
+  "title": "DAK Rhubarb Fizz",
+  "coffee": {
+    "roaster": "DAK",
+    "name": "Rhubarb Fizz",
+    "origin": "Ndimi Factory, Kirinyaga, Kenya",
+    "variety": "SL28, SL34, Batian, Ruiru 11",
+    "process": "Washed",
+    "roast": "Light",
+    "altitude_m": 1700,
+    "tasting_notes": [
+      "rhubarb soda",
+      "blackcurrant",
+      "orange"
+    ],
+    "decaf": false,
+    "roast_date": null,
+    "source_type": "link",
+    "source_url": "https://www.dakcoffeeroasters.com/product/rhubarb-fizz/",
+    "roaster_recipe": {
+      "ratio": 16.6,
+      "temp_c": 95
+    },
+    "grind_advice": null
+  },
+  "settings": {
+    "ratio": 16.5,
+    "bloomEnabled": true,
+    "bloomRatio": 3,
+    "bloomDuration": 40,
+    "bloomTemperature": 96,
+    "ssPulsesEnabled": true,
+    "ssPulsesNumber": 3,
+    "ssPulsesInterval": 23,
+    "ssPulseTemperatures": [
+      96,
+      95,
+      94
+    ],
+    "batchPulsesEnabled": true,
+    "batchPulsesNumber": 3,
+    "batchPulsesInterval": 30,
+    "batchPulseTemperatures": [
+      96,
+      94.5,
+      93
+    ]
+  },
+  "grind": {
+    "grinder": "Baratza Encore (40 mm M3 burrs)",
+    "setting": 26,
+    "basis": "your usual setting: no grind advice found for this coffee"
+  },
+  "brew_link": "https://brew.link/p/8SSx",
+  "link_verified": true,
+  "rules_version": "4",
+  "reasons": [
+    "washed light roast",
+    "ratio 1:16.5 from the roaster's own recipe",
+    "pours centred on the roaster's 95C"
+  ],
+  "assumptions": [],
+  "feedback": null
+}

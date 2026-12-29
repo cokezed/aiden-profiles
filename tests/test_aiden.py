@@ -49,7 +49,9 @@ class Rules(unittest.TestCase):
             build(roast_date="Dec 1")
 
     def test_roaster_recipe_wins(self):
-        s, *_ = build(roast="Light", process="Washed", roaster_recipe={"ratio": 16.67, "temp_c": 96})
+        s, _, reasons, _ = build(roast="Light", process="Washed",
+                                 roaster_recipe={"ratio": 16.67, "temp_c": 96})
+        self.assertNotIn("95.5", " ".join(reasons))
         self.assertEqual(s["ratio"], 16.5)
         self.assertEqual(s["ssPulseTemperatures"], [97, 96, 95])
 

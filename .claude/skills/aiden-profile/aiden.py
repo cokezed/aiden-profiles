@@ -205,6 +205,7 @@ def build_profile(coffee, today=None):
     if recipe.get("temp_c"):
         # A roaster's single temperature is a whole-brew figure: centre the pours on it.
         start = float(recipe["temp_c"]) - sum(SINGLE_DROPS) / len(SINGLE_DROPS)
+        reasons[0] = f"{process} {roast} roast"  # its start temperature no longer applies
         bloom_temp = start
         reasons.append(f"pours centred on the roaster's {half(recipe['temp_c'])}C")
 

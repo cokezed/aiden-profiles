@@ -18,6 +18,7 @@ Run commands from the repository root. `AIDEN` below means `python3 .claude/skil
    - A brew.link from the roaster or Fellow: use `import` in step 4.
    - Grind advice: always look for it, and record it in `grind_advice`. Prefer advice for the Aiden over advice for pour-over, and the roaster or Fellow over other sites. Skip AI-made recipes, such as Brewshare entries titled "GPT:".
    - A published filter or pour-over recipe: put its numbers in `roaster_recipe`.
+   - Read the whole page, not only the top. DAK, for one, puts its brew guide near the bottom of every coffee page, with separate filter recipes for washed coffees and for natural or fermented ones.
 3. **Write the facts** to a JSON file outside the repository. Leave out anything not stated. Never guess roast or process: the script handles gaps and says what it assumed.
 
    ```json

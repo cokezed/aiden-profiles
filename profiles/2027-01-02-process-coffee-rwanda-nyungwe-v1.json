@@ -69,7 +69,7 @@
   "brews": [
     {
       "date": "2027-01-02",
-      "grind": null,
+      "grind": 26,
       "dose_g": null,
       "water_ml": 960,
       "rating": 3.75,

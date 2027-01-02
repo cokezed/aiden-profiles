@@ -61,7 +61,7 @@ Run commands from the repository root. `AIDEN` below means `python3 .claude/skil
    > [Install on your Aiden](https://brew.link/p/XXXX) (shows up as "GPT: ...")
    >
    > Grind **25** (from Fellow's range for this coffee)
-   > **59.4 g** for 32 oz, **28.1 g** for 15 oz
+   > **60 g** for 32 oz, **28.1 g** for 15 oz
    > 1:16, bloom 35 s, 3 pours from 200F down to 197F
    >
    > Honey process, so it brews a little cooler than a washed coffee. *Assumed: ...*
@@ -73,7 +73,7 @@ Run commands from the repository root. `AIDEN` below means `python3 .claude/skil
 1. Find the profile: `AIDEN list` is newest first. Use the newest unless the user names another.
 2. **Save the brew first**, on the version they drank, good or bad: `AIDEN brew ID --rating 4 --grind 26 --notes "juicy, a bit dry at the end"`.
    - Include only what they said. Leave out `--rating` or `--grind` if they gave none; never turn words into stars. Add `--date YYYY-MM-DD` if it was not today.
-   - If they gave amounts, add `--dose` in grams and `--water` in ml (1 oz is 29.57 ml).
+   - If they gave amounts, add `--dose` in grams and `--water` in ml (the Aiden counts 1 oz as 30 ml).
    - More details about a brew that is already saved: same command with `--last`, which updates it instead of adding another.
    - Notes are public. Keep their words about the coffee and leave out anything personal.
 3. If they want it changed, or name a fault, pick the one word that fits best: `sour`, `bitter`, `weak`, `strong`, `harsh` (drying, astringent). If the feedback conflicts, such as sour and bitter together, ask which is stronger.

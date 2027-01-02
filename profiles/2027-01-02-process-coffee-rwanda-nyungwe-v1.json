@@ -66,5 +66,14 @@
   ],
   "assumptions": [],
   "feedback": null,
-  "brews": []
+  "brews": [
+    {
+      "date": "2027-01-02",
+      "grind": null,
+      "dose_g": null,
+      "water_ml": 960,
+      "rating": 3.75,
+      "notes": "The strawberry is a bit synthetically sweet, but it is good otherwise"
+    }
+  ]
 }

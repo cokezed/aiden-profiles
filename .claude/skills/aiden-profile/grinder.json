@@ -1,7 +1,7 @@
 {
   "name": "Baratza Encore (40 mm M3 burrs)",
   "usual": 26,
-  "brew_sizes_ml": {"32 oz": 950, "15 oz": 450},
+  "brew_sizes_ml": {"32 oz": 960, "15 oz": 450},
   "offset": 0,
   "finest": 22,
   "coarsest": 32,

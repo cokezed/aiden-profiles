@@ -281,9 +281,9 @@ def grind_for(advice):
 
 
 def doses(ratio):
-    """Grams of coffee, to 0.1, for each of the owner's usual brew sizes."""
+    """Grams of coffee, cut to 0.1 as the Aiden does, for each of the owner's usual brew sizes."""
     sizes = json.loads((HERE / "grinder.json").read_text())["brew_sizes_ml"]
-    return {size: int(ml / ratio * 10 + 0.5) / 10 for size, ml in sizes.items()}
+    return {size: int(ml * 10 / ratio) / 10 for size, ml in sizes.items()}
 
 
 def validate(settings, title):
@@ -445,7 +445,7 @@ def table_row(r):
     rating = f"{brew['rating']:g}/5" if rated else "*not rated yet*"
     return "| " + " | ".join([
         name, md(c.get("process")), f"1:{s['ratio']}, {pours}°F",
-        " / ".join(f"{g} g" for g in doses(s["ratio"]).values()),
+        " / ".join(f"{g:g} g" for g in doses(s["ratio"]).values()),
         str(brew.get("grind") or r["grind"]["setting"]), rating, md(brew.get("notes")),
         f"[Install]({r['brew_link']})" if r["brew_link"] else "no link",
     ]) + " |"
@@ -519,7 +519,7 @@ def card(r):
              f"link: {r['brew_link'] or 'none yet'}"
              + (" (settings checked)" if r["link_verified"] else ""),
              f"ratio: 1:{s['ratio']}",
-             "dose: " + ", ".join(f"{grams} g for {size}" for size, grams in doses(s["ratio"]).items()),
+             "dose: " + ", ".join(f"{grams:g} g for {size}" for size, grams in doses(s["ratio"]).items()),
              f"bloom: {s['bloomRatio']}x for {s['bloomDuration']} s at {s['bloomTemperature']}C "
              f"({fahrenheit(s['bloomTemperature'])}F)"
              if s["bloomEnabled"] else "bloom: off",

@@ -9,8 +9,8 @@ Send Claude a link to a coffee, a photo of the bag, or just its name. You get a 
 <!-- profiles:start -->
 | Coffee | Process | Recipe | 32 oz / 15 oz | Grind | Rating | Notes | Install |
 |---|---|---|---|---|---|---|---|
-| [Process Coffee Rwanda Nyungwe](https://fellowproducts.com/blogs/brew-talks/fellows-take-on-rwanda-nyungwe-by-process-coffee-brew-recipe) | Anaerobic Natural | 1:16.5, 205→201°F | 57.6 g / 27.3 g | 26 | *not rated yet* |  | [Install](https://brew.link/p/W8vD) |
-| [DAK Rhubarb Fizz](https://www.dakcoffeeroasters.com/product/rhubarb-fizz/) | Washed | 1:16.5, 205→201°F | 57.6 g / 27.3 g | 26 | 5/5 | Fantastic. Bright and syrupy sweet with the berry rhubarb flavor | [Install](https://brew.link/p/8SSx) |
+| [Process Coffee Rwanda Nyungwe](https://fellowproducts.com/blogs/brew-talks/fellows-take-on-rwanda-nyungwe-by-process-coffee-brew-recipe) | Anaerobic Natural | 1:16.5, 205→201°F | 58.1 g / 27.2 g | 26 | 3.75/5 | The strawberry is a bit synthetically sweet, but it is good otherwise | [Install](https://brew.link/p/W8vD) |
+| [DAK Rhubarb Fizz](https://www.dakcoffeeroasters.com/product/rhubarb-fizz/) | Washed | 1:16.5, 205→201°F | 58.1 g / 27.2 g | 26 | 5/5 | Fantastic. Bright and syrupy sweet with the berry rhubarb flavor | [Install](https://brew.link/p/8SSx) |
 <!-- profiles:end -->
 
 Newest first, latest version of each. Temperatures are for a single serving, the ounces column is how much coffee to weigh out for each size, and grind is on a Baratza Encore. [profiles/](profiles) has every version in full, with batch settings, the reason for each choice and every brew.

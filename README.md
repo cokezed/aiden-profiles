@@ -9,6 +9,7 @@ Send Claude a link to a coffee, a photo of the bag, or just its name. You get a 
 <!-- profiles:start -->
 | Coffee | Process | Recipe | 32 oz / 15 oz | Grind | Rating | Notes | Install |
 |---|---|---|---|---|---|---|---|
+| [Process Coffee Rwanda Nyungwe](https://fellowproducts.com/blogs/brew-talks/fellows-take-on-rwanda-nyungwe-by-process-coffee-brew-recipe) | Anaerobic Natural | 1:16.5, 205→201°F | 57.6 g / 27.3 g | 26 | *not rated yet* |  | [Install](https://brew.link/p/W8vD) |
 | [DAK Rhubarb Fizz](https://www.dakcoffeeroasters.com/product/rhubarb-fizz/) | Washed | 1:16.5, 205→201°F | 57.6 g / 27.3 g | 26 | 5/5 | Fantastic. Bright and syrupy sweet with the berry rhubarb flavor | [Install](https://brew.link/p/8SSx) |
 <!-- profiles:end -->
 
